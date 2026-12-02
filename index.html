@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wayanad Cococ Villa</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f6b57"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Villas">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2a26;--mut:#6b7772;--line:#e4e0d6;--pri:#0f6b57;--v1:#0f6b57;--v2:#c2571a;--bad:#b3261e;--good:#1b7f3b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111716;--card:#1a2321;--ink:#e8efec;--mut:#92a29c;--line:#2b3834;--pri:#3fb59a;--v1:#3fb59a;--v2:#f08a4b;--bad:#ff8a80;--good:#6fd48a}}
+:root[data-theme=dark]{--bg:#111716;--card:#1a2321;--ink:#e8efec;--mut:#92a29c;--line:#2b3834;--pri:#3fb59a;--v1:#3fb59a;--v2:#f08a4b;--bad:#ff8a80;--good:#6fd48a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+header{padding:16px 16px 6px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}small,.mut{color:var(--mut)}
+main{padding:8px 14px;max-width:720px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi b{display:block;font-size:20px;margin-top:2px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:10px 0;font-size:12px}
+nav button.on{color:var(--pri);font-weight:700}nav span{display:block;font-size:20px}
+button,input,select{font:inherit;color:var(--ink)}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:4px 0 10px}
+label{font-size:12px;color:var(--mut)}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:600}
+.btn.o{background:none;color:var(--pri);border:1px solid var(--pri)}.btn.r{background:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal div{min-height:48px;border-radius:8px;padding:2px;font-size:12px;background:var(--bg)}
+.cal .d{cursor:pointer}.dot{height:6px;border-radius:3px;margin:2px 3px}
+.bars{display:flex;gap:8px;align-items:flex-end;height:110px}.bars div{flex:1;text-align:center;font-size:11px}
+.bars i{display:inline-block;width:42%;border-radius:4px 4px 0 0;margin:0 1px}
+.hide{display:none}.neg{color:var(--bad)}.pos{color:var(--good)}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:99px;font-size:13px;display:none}
+</style></head><body>
+<header><div><h1>🏡 Villa Manager</h1><small id="sync">Connecting…</small></div><select id="vsel" style="width:auto;margin:0"></select></header>
+<main id="app"></main>
+<nav id="nav"></nav><div id="toast"></div>
+<script>
+const VILLAS=["Villa 1","Villa 2"]; // rename here
+const COL=["var(--v1)","var(--v2)"],CATS=["Cleaning","Electricity","Water","Maintenance","Salary","Supplies","Internet","Other"];
+const BIZ="Your Villa Business"; // shown on invoices
+let db=null,bookings=[],expenses=[],tab="dash",cm=new Date(),selDay=null,vf="all";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>"₹"+Math.round(n||0).toLocaleString("en-IN");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>iso(new Date());
+const nights=b=>Math.max(1,Math.round((new Date(b.out)-new Date(b.in))/864e5));
+const paid=b=>(+b.advance||0)+(b.balPaid?(b.total-b.advance):0);
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200)};
+const tabs=[["dash","📊","Dashboard"],["cal","📅","Calendar"],["book","🧾","Bookings"],["exp","💸","Expenses"]];
+$("#nav").innerHTML=tabs.map(t=>`<button data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("");
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.t;render()}};
+$("#vsel").innerHTML=`<option value="all">All villas</option>`+VILLAS.map((v,i)=>`<option value="${i}">${esc(v)}</option>`).join("");
+$("#vsel").onchange=e=>{vf=e.target.value;render()};
+const vOk=x=>vf==="all"||String(x.villa)===vf||x.villa==="both";
+
+const API="https://script.google.com/macros/s/AKfycbzXqDBBSQEZDvPpWm4XI0KErS7YTEg2-vS1gIF3VZONo2AN61Z8DLNfWpGC9MCvL85n/exec";
+let PASS=localStorage.getItem("vp")||"",last="";
+async function pull(){
+  try{
+    const r=await (await fetch(API+"?pass="+encodeURIComponent(PASS))).json();
+    if(r.error){PASS="";localStorage.removeItem("vp");$("#sync").textContent="Wrong passcode – reload";return}
+    $("#sync").textContent="● Synced "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    const j=JSON.stringify(r);if(j!==last){last=j;bookings=r.bookings;expenses=r.expenses;render()}
+  }catch(e){$("#sync").textContent="Offline – retrying"}
+}
+const send=async o=>{try{const r=await (await fetch(API,{method:"POST",body:JSON.stringify({pass:PASS,...o})})).json();if(r.error)throw 0;await pull()}catch(e){toast("Save failed – check internet")}};
+db={collection:n=>({add:d=>send({action:"save",sheet:n,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),data:d}),doc:id=>({set:d=>send({action:"save",sheet:n,id,data:d}),delete:()=>send({action:"delete",sheet:n,id})})})};
+async function init(){
+  if(API.startsWith("PASTE")){$("#sync").textContent="Set API URL in index.html";return}
+  if(!PASS){PASS=prompt("Enter passcode")||"";localStorage.setItem("vp",PASS)}
+  await pull();setInterval(()=>{if(!document.hidden&&!/INPUT|SELECT/.test(document.activeElement.tagName))pull()},8000);
+}
+function render(){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  const a=$("#app");a.innerHTML="";
+  ({dash,cal,book,exp})[tab](a);
+}
+const html=(p,h)=>{const d=document.createElement("div");d.innerHTML=h;p.append(...d.childNodes)};
+
+/* ---------- Dashboard ---------- */
+function dash(a){
+  const bs=bookings.filter(vOk),ex=expenses.filter(vOk);
+  const ym=cm.getFullYear()+"-"+String(cm.getMonth()+1).padStart(2,"0");
+  const mb=bs.filter(b=>b.in.startsWith(ym)),me=ex.filter(e=>e.date.startsWith(ym));
+  const rev=mb.reduce((s,b)=>s+ +b.total,0),rec=mb.reduce((s,b)=>s+paid(b),0),pend=rev-rec,cost=me.reduce((s,e)=>s+ +e.amount,0);
+  const dim=new Date(cm.getFullYear(),cm.getMonth()+1,0).getDate();
+  const occ=VILLAS.map((v,i)=>{let n=0;for(let d=1;d<=dim;d++){const k=ym+"-"+String(d).padStart(2,"0");if(bookings.some(b=>b.villa==i&&b.in<=k&&k<b.out))n++}return Math.round(n/dim*100)});
+  const ms=[];for(let i=5;i>=0;i--){const d=new Date(cm.getFullYear(),cm.getMonth()-i,1),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    ms.push([d.toLocaleString("en",{month:"short"}),bs.filter(b=>b.in.startsWith(k)).reduce((s,b)=>s+paid(b),0),ex.filter(e=>e.date.startsWith(k)).reduce((s,e)=>s+ +e.amount,0)])}
+  const mx=Math.max(1,...ms.flatMap(m=>[m[1],m[2]]));
+  const up=bs.filter(b=>b.out>=today()).sort((x,y)=>x.in.localeCompare(y.in)).slice(0,4);
+  html(a,`<div class="row sp card"><button class="btn o" id="pm">‹</button><b>${cm.toLocaleString("en",{month:"long",year:"numeric"})}</b><button class="btn o" id="nm">›</button></div>
+  <div class="grid"><div class="card kpi"><small>Booking value</small><b>${inr(rev)}</b></div><div class="card kpi"><small>Received</small><b class="pos">${inr(rec)}</b></div>
+  <div class="card kpi"><small>Balance pending</small><b style="color:var(--v2)">${inr(pend)}</b></div><div class="card kpi"><small>Expenses</small><b class="neg">${inr(cost)}</b></div></div>
+  <div class="card kpi"><small>Net profit (received − expenses)</small><b class="${rec-cost<0?"neg":"pos"}">${inr(rec-cost)}</b></div>
+  <div class="card"><b>Occupancy</b>${VILLAS.map((v,i)=>`<div class="row sp" style="margin-top:8px"><span>${esc(v)}</span><b>${occ[i]}%</b></div><div style="background:var(--bg);height:8px;border-radius:4px"><div style="width:${occ[i]}%;height:8px;border-radius:4px;background:${COL[i]}"></div></div>`).join("")}</div>
+  <div class="card"><b>Last 6 months</b> <small>income <span class="pos">■</span> expense <span class="neg">■</span></small><div class="bars" style="margin-top:10px">${ms.map(m=>`<div><i style="height:${m[1]/mx*80}px;background:var(--good)"></i><i style="height:${m[2]/mx*80}px;background:var(--bad)"></i><br>${m[0]}</div>`).join("")}</div></div>
+  <div class="card"><b>Upcoming guests</b>${up.map(b=>`<div class="row sp" style="margin-top:8px"><span>${esc(b.name)} <small>${esc(VILLAS[b.villa])}</small></span><small>${b.in}</small></div>`).join("")||"<p class=mut>No upcoming bookings</p>"}</div>`);
+  $("#pm").onclick=()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);render()};$("#nm").onclick=()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);render()};
+}
+
+/* ---------- Calendar ---------- */
+function cal(a){
+  const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();
+  let g=["S","M","T","W","T","F","S"].map(d=>`<small>${d}</small>`).join("")+"<span></span>".repeat(first);
+  for(let d=1;d<=dim;d++){const k=iso(new Date(y,m,d)),bk=bookings.filter(b=>vOk(b)&&b.in<=k&&k<b.out);
+    g+=`<div class="d" data-d="${k}" style="${k===today()?"outline:2px solid var(--pri)":""}">${d}${bk.map(b=>`<div class="dot" style="background:${COL[b.villa]}"></div>`).join("")}</div>`}
+  html(a,`<div class="row sp card"><button class="btn o" id="pm">‹</button><b>${cm.toLocaleString("en",{month:"long",year:"numeric"})}</b><button class="btn o" id="nm">›</button></div>
+  <div class="card"><div class="cal">${g}</div><div class="row" style="margin-top:10px">${VILLAS.map((v,i)=>`<span class="tag" style="background:${COL[i]}">${esc(v)}</span>`).join("")}</div></div><div id="dd"></div>`);
+  $("#pm").onclick=()=>{cm=new Date(y,m-1,1);render()};$("#nm").onclick=()=>{cm=new Date(y,m+1,1);render()};
+  const show=k=>{const bk=bookings.filter(b=>vOk(b)&&b.in<=k&&k<b.out);$("#dd").innerHTML=`<div class="card"><b>${k}</b>`+(bk.map(b=>`<div style="margin-top:8px"><span class="tag" style="background:${COL[b.villa]}">${esc(VILLAS[b.villa])}</span> <b>${esc(b.name)}</b><br><small>${esc(b.phone)} · ${b.guests||1} guests · ${b.in} → ${b.out}<br>Balance: ${inr(b.total-paid(b))}</small></div>`).join("")||"<p class=mut>Vacant</p>")+`</div>`};
+  a.querySelectorAll(".d").forEach(e=>e.onclick=()=>show(e.dataset.d));
+  show(selDay||today());
+}
+
+/* ---------- Bookings ---------- */
+function book(a){
+  const list=bookings.filter(vOk).sort((x,y)=>y.in.localeCompare(x.in));
+  html(a,`<button class="btn" id="nb" style="width:100%;margin-bottom:12px">+ New booking</button><div id="bf" class="card hide"></div>
+  ${list.map(b=>{const bal=b.total-paid(b);return `<div class="card"><div class="row sp"><b>${esc(b.name)}</b><span class="tag" style="background:${COL[b.villa]}">${esc(VILLAS[b.villa])}</span></div>
+  <small>${b.in} → ${b.out} (${nights(b)}n) · ${esc(b.phone)}<br>Total ${inr(b.total)} · Advance ${inr(b.advance)} · <b class="${bal>0?"neg":"pos"}">${bal>0?"Balance "+inr(bal):"Fully paid"}</b></small>
+  <div class="row" style="margin-top:10px"><button class="btn o" data-a="pdf" data-i="${b.id}">PDF</button><button class="btn" data-a="wa" data-i="${b.id}">WhatsApp</button>
+  ${bal>0?`<button class="btn o" data-a="paid" data-i="${b.id}">Balance received</button>`:""}<button class="btn o" data-a="del" data-i="${b.id}">🗑</button></div></div>`}).join("")||"<p class=mut>No bookings yet</p>"}`);
+  $("#nb").onclick=()=>{const f=$("#bf");f.classList.toggle("hide");f.innerHTML=`<label>Villa</label><select id="f_v">${VILLAS.map((v,i)=>`<option value="${i}">${esc(v)}</option>`).join("")}</select>
+  <label>Guest name</label><input id="f_n"><label>WhatsApp number (with country code, e.g. 919876543210)</label><input id="f_p" inputmode="tel">
+  <div class="grid"><div><label>Check-in</label><input id="f_i" type="date" value="${today()}"></div><div><label>Check-out</label><input id="f_o" type="date"></div>
+  <div><label>Guests</label><input id="f_g" type="number" value="2"></div><div><label>Total amount ₹</label><input id="f_t" type="number" inputmode="numeric"></div></div>
+  <label>Advance received ₹</label><input id="f_a" type="number" inputmode="numeric" value="0"><button class="btn" id="sv" style="width:100%">Save booking</button>`;$("#sv").onclick=save};
+  a.onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const bk=bookings.find(x=>x.id===b.dataset.i);if(!bk)return;
+    if(b.dataset.a==="pdf")pdf(bk,false);if(b.dataset.a==="wa")share(bk);
+    if(b.dataset.a==="paid"){await db.collection("bookings").doc(bk.id).set({...strip(bk),balPaid:true});toast("Balance marked received")}
+    if(b.dataset.a==="del"&&confirm("Delete this booking?"))await db.collection("bookings").doc(bk.id).delete()};
+}
+const strip=b=>{const{id,...r}=b;return r};
+async function save(){
+  const b={villa:+$("#f_v").value,name:$("#f_n").value.trim(),phone:$("#f_p").value.replace(/\D/g,""),in:$("#f_i").value,out:$("#f_o").value,guests:+$("#f_g").value,total:+$("#f_t").value,advance:+$("#f_a").value||0,balPaid:false,created:today()};
+  if(!b.name||!b.in||!b.out||b.out<=b.in||!b.total)return toast("Fill name, dates and total");
+  if(b.advance>b.total)return toast("Advance exceeds total");
+  if(bookings.some(x=>x.villa===b.villa&&x.in<b.out&&b.in<x.out))return toast("Dates clash with another booking");
+  b.inv="INV-"+b.in.replace(/-/g,"").slice(2)+"-"+String(bookings.length+1).padStart(3,"0");
+  if(!db)return toast("Not connected");
+  await db.collection("bookings").add(b);toast("Booking saved");render();
+  if(confirm("Create advance invoice PDF now?"))pdf(b,false);
+}
+
+/* ---------- Invoice PDF + WhatsApp ---------- */
+const R=n=>"Rs. "+Math.round(n).toLocaleString("en-IN");
+function mkpdf(b){
+  const {jsPDF}=window.jspdf,d=new jsPDF(),bal=b.total-paid(b);
+  d.setFillColor(15,107,87);d.rect(0,0,210,32,"F");d.setTextColor(255);d.setFontSize(20);d.text(BIZ,14,15);d.setFontSize(11);d.text(bal>0?"BOOKING INVOICE – ADVANCE RECEIPT":"TAX INVOICE – PAID IN FULL",14,24);
+  d.setTextColor(30);d.setFontSize(11);
+  const L=[["Invoice no",b.inv||"-"],["Date",b.created||today()],["Guest",b.name],["Phone",b.phone],["Property",VILLAS[b.villa]],["Check-in",b.in],["Check-out",b.out],["Nights",String(nights(b))],["Guests",String(b.guests||1)]];
+  L.forEach((r,i)=>{d.setFont(undefined,"bold");d.text(r[0],14,46+i*8);d.setFont(undefined,"normal");d.text(String(r[1]),60,46+i*8)});
+  let y=128;d.setDrawColor(200);d.line(14,y-6,196,y-6);
+  [["Total booking amount",b.total],["Advance received",paid(b)>b.advance?b.advance:b.advance],...(b.balPaid?[["Balance received",b.total-b.advance]]:[])].forEach(r=>{d.text(r[0],14,y);d.text(R(r[1]),196,y,{align:"right"});y+=9});
+  d.line(14,y-4,196,y-4);d.setFont(undefined,"bold");d.setFontSize(13);d.text(bal>0?"Balance due at check-in":"Balance due",14,y+4);d.text(R(bal),196,y+4,{align:"right"});
+  d.setFont(undefined,"normal");d.setFontSize(9);d.setTextColor(110);d.text("Thank you for choosing us. This is a computer-generated invoice.",14,285);
+  return d.output("blob");
+}
+async function pdf(b){const bl=mkpdf(b);const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=(b.inv||"invoice")+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+async function share(b){
+  const bal=b.total-paid(b);
+  const msg=`Hello ${b.name},\nThank you for booking ${VILLAS[b.villa]}.\n\nInvoice: ${b.inv||""}\nCheck-in: ${b.in}\nCheck-out: ${b.out} (${nights(b)} nights)\nTotal: ${R(b.total)}\nAdvance received: ${R(b.advance)}\n${bal>0?"Balance due at check-in: "+R(bal):"Fully paid ✅"}\n\nWe look forward to hosting you!`;
+  const f=new File([mkpdf(b)],(b.inv||"invoice")+".pdf",{type:"application/pdf"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});return}}catch(e){if(e.name==="AbortError")return}
+  window.open("https://wa.me/"+b.phone+"?text="+encodeURIComponent(msg),"_blank");toast("Message opened – attach the PDF (tap PDF button)");
+}
+
+/* ---------- Expenses ---------- */
+function exp(a){
+  const list=expenses.filter(vOk).sort((x,y)=>y.date.localeCompare(x.date)),tot=list.reduce((s,e)=>s+ +e.amount,0);
+  html(a,`<div class="card"><label>Villa</label><select id="e_v">${VILLAS.map((v,i)=>`<option value="${i}">${esc(v)}</option>`).join("")}<option value="both">Both</option></select>
+  <div class="grid"><div><label>Date</label><input id="e_d" type="date" value="${today()}"></div><div><label>Amount ₹</label><input id="e_a" type="number" inputmode="numeric"></div></div>
+  <label>Category</label><select id="e_c">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><label>Note</label><input id="e_n">
+  <button class="btn" id="se" style="width:100%">Add expense</button></div>
+  <div class="card kpi"><small>Total shown</small><b class="neg">${inr(tot)}</b></div>
+  ${list.map(e=>`<div class="card row sp"><div><b>${esc(e.cat)}</b> <small>${e.villa==="both"?"Both":esc(VILLAS[e.villa])}</small><br><small>${e.date} ${esc(e.note)}</small></div><div><b>${inr(e.amount)}</b> <button class="btn o" data-x="${e.id}">🗑</button></div></div>`).join("")}`);
+  $("#se").onclick=async()=>{const v=$("#e_v").value,x={villa:v==="both"?"both":+v,date:$("#e_d").value,amount:+$("#e_a").value,cat:$("#e_c").value,note:$("#e_n").value};
+    if(!x.amount||!x.date||!db)return toast("Enter amount");await db.collection("expenses").add(x);toast("Expense added")};
+  a.onclick=async e=>{const b=e.target.closest("[data-x]");if(b&&confirm("Delete expense?"))await db.collection("expenses").doc(b.dataset.x).delete()};
+}
+render();init();
+</script></body></html>
