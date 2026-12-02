@@ -58,7 +58,7 @@ $("#vsel").innerHTML=`<option value="all">All villas</option>`+VILLAS.map((v,i)=
 $("#vsel").innerHTML+='<option value="pool">Private pool property</option>';$("#vsel").onchange=e=>{vf=e.target.value;render()};
 const vOk=x=>vf==="all"||(x.date!==undefined?(vf==="pool"||String(x.villa)===vf||x.villa==="both"):(vf==="pool"?x.type==="pool":x.type!=="pool"&&vs(x).includes(+vf)));
 
-const API="https://script.google.com/macros/s/AKfycbzXqDBBSQEZDvPpWm4XI0KErS7YTEg2-vS1gIF3VZONo2AN61Z8DLNfWpGC9MCvL85n/exec";
+const API="https://script.google.com/macros/s/AKfycbyPffAcCKaYBnpC0EgQwlgFFh26tdmExX2mtY8d_349mBkkp_TtM9SreWYOX2pCkeE/exec";
 let PASS=localStorage.getItem("vp")||"",last="";
 async function pull(){
   try{
@@ -123,7 +123,7 @@ const vs=b=>(b.type==="both"||b.type==="pool"||b.villa==="both")?[0,1]:[+b.villa
 const lab=b=>(b.type==="both"||b.villa==="both")?"Both Villas":b.type==="pool"?"Private Pool ("+VILLAS[b.villa]+")":VILLAS[b.villa];
 const colr=b=>(b.type==="both"||b.villa==="both")?"#1e5fa8":b.type==="pool"?"#7b4bb3":COL[b.villa];
 let editId=null;
-const gtxt=b=>`${b.adults??b.guests??1} adults, ${b.children||0} children`;
+const gtxt=b=>`${b.adults||b.guests||1} adults, ${b.children||0} children`;
 const ext=b=>`AC ${b.ac||"No"} · Breakfast ${b.bf||"No"} · Campfire ${b.fire||"No"}`;
 const strip=b=>{const{id,...r}=b;return r};
 function book(a){
@@ -147,7 +147,7 @@ function openForm(b){
   <label>Guest name</label><input id="f_n" value="${esc(x.name)}"><label>WhatsApp number (country code, e.g. 919876543210)</label><input id="f_p" inputmode="tel" value="${esc(x.phone)}">
   <div class="grid"><div><label>Guest ID type</label><select id="f_it"><option>Aadhaar</option><option>Passport</option><option>Driving Licence</option><option>Voter ID</option><option>PAN</option><option>Other</option></select></div><div><label>ID number</label><input id="f_id" value="${esc(x.idNo)}"></div></div>
   <div class="grid"><div><label>Check-in</label><input id="f_i" type="date" value="${esc(x.in)}"></div><div><label>Check-out</label><input id="f_o" type="date" value="${esc(x.out)}"></div>
-  <div><label>Adults</label><input id="f_ad" type="number" min="0" value="${x.adults??x.guests??2}"></div><div><label>Children</label><input id="f_ch" type="number" min="0" value="${x.children||0}"></div><div><label>Total amount ₹</label><input id="f_t" type="number" inputmode="numeric" value="${esc(x.total)}"></div>
+  <div><label>Adults</label><input id="f_ad" type="number" min="0" value="${x.adults||x.guests||2}"></div><div><label>Children</label><input id="f_ch" type="number" min="0" value="${x.children||0}"></div><div><label>Total amount ₹</label><input id="f_t" type="number" inputmode="numeric" value="${esc(x.total)}"></div>
   <div><label>Advance received ₹</label><input id="f_a" type="number" inputmode="numeric" value="${x.advance||0}"></div><div><label>Balance received?</label><select id="f_bp"><option value="0">No</option><option value="1">Yes</option></select></div></div>
   <div class="grid"><div><label>AC</label><select id="f_ac"><option>No</option><option>Yes</option></select><small>AC is available in one villa only</small></div><div><label>Breakfast</label><select id="f_bf"><option>No</option><option>Yes</option></select></div><div><label>Campfire</label><select id="f_fi"><option>No</option><option>Yes</option></select></div></div>
   <div class="row"><button class="btn" id="sv" style="flex:1">${b?"Save changes":"Save booking"}</button><button class="btn o" id="cx">Cancel</button></div>`;
