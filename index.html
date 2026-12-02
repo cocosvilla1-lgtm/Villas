@@ -58,7 +58,7 @@ $("#vsel").innerHTML=`<option value="all">All villas</option>`+VILLAS.map((v,i)=
 $("#vsel").innerHTML+='<option value="pool">Private pool property</option>';$("#vsel").onchange=e=>{vf=e.target.value;render()};
 const vOk=x=>vf==="all"||(x.date!==undefined?(vf==="pool"||String(x.villa)===vf||x.villa==="both"):(vf==="pool"?x.type==="pool":x.type!=="pool"&&vs(x).includes(+vf)));
 
-const API="https://script.google.com/macros/s/AKfycbyPffAcCKaYBnpC0EgQwlgFFh26tdmExX2mtY8d_349mBkkp_TtM9SreWYOX2pCkeE/exec";
+const API="https://script.google.com/macros/s/AKfycbzXqDBBSQEZDvPpWm4XI0KErS7YTEg2-vS1gIF3VZONo2AN61Z8DLNfWpGC9MCvL85n/exec";
 let PASS=localStorage.getItem("vp")||"",last="";
 async function pull(){
   try{
