@@ -145,7 +145,7 @@ const ync=v=>v==="Yes"?"var(--good)":"var(--bad)";
 function detail(a,b){
   const bal=b.total-paid(b),n=nights(b);
   html(a,`<div class="row sp" style="margin-bottom:10px"><button class="btn o" id="bk">‹ Back</button><div class="row"><button class="btn" id="ed">✏️ Edit</button><button class="btn o" id="dl">🗑 Delete</button></div></div>
-  <div class="card"><div class="row sp"><b style="font-size:21px">${esc(b.name)}</b><span class="tag" style="background:${colr(b)}">${esc(lab(b))}</span></div>
+  <div class="card"><div class="row sp"><b style="font-size:21px">${esc(b.name)}</b><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn" id="dwa" style="padding:4px 10px;font-size:12px">💬 WhatsApp</button><span class="tag" style="background:${colr(b)}">${esc(lab(b))}</span></span></div>
   ${b.type==="pool"?`<small>🔒 ${esc(VILLAS[1-b.villa])} closed for privacy</small>`:""}
   <div class="grid" style="margin-top:14px;row-gap:14px">
   ${dv("Phone",esc(b.phone)||"-")}${dv("Invoice no",esc(b.inv)||"-")}
@@ -157,9 +157,10 @@ function detail(a,b){
   ${dv("ID number",esc(b.idNo)||"-")}<div></div>
   ${dv("Total",inr(b.total))}${dv("Advance received",inr(b.advance))}
   ${dv(bal>0?"Balance due":"Payment",bal>0?inr(bal):"Fully paid",bal>0?"var(--bad)":"var(--good)")}</div></div>
-  <div class="row"><button class="btn" id="dwa">WhatsApp</button><button class="btn" id="dinv">📎 Invoice</button>${bal>0?`<button class="btn o" id="dbal">Balance received</button>`:""}</div>`);
+  <div class="row"><button class="btn" id="dinv">📎 Invoice</button>${bal>0?`<button class="btn o" id="dbal">Balance received</button>`:""}</div>
+  <div class="row" style="margin-top:8px"><button class="btn o" id="drv">⭐ Ask Review</button><button class="btn o" id="dmp">📍 Maps Review</button></div>`);
   $("#bk").onclick=()=>{bmode="list";bsel=null;if(from==="cal")tab="cal";from=null;render()};
-  $("#ed").onclick=()=>openForm(b);$("#dl").onclick=async()=>{if(!confirm("Delete this booking?"))return;await db.collection("bookings").doc(b.id).delete();bmode="list";bsel=null;if(from==="cal")tab="cal";from=null;toast("Booking deleted");render()};$("#dwa").onclick=()=>share(b);$("#dinv").onclick=()=>share(b,true);
+  $("#ed").onclick=()=>openForm(b);$("#dl").onclick=async()=>{if(!confirm("Delete this booking?"))return;await db.collection("bookings").doc(b.id).delete();bmode="list";bsel=null;if(from==="cal")tab="cal";from=null;toast("Booking deleted");render()};$("#dwa").onclick=()=>wachat(b);$("#drv").onclick=()=>wachat(b,reviewMsg());$("#dmp").onclick=()=>wachat(b,mapsMsg());$("#dinv").onclick=()=>share(b,true);
   if($("#dbal"))$("#dbal").onclick=async()=>{await db.collection("bookings").doc(b.id).set({...strip(b),balPaid:true});toast("Balance marked received")};window.scrollTo(0,0);
 }
 function book(a){
@@ -171,19 +172,18 @@ function book(a){
   html(a,`<button class="btn" id="nb" style="width:100%;margin-bottom:10px">+ New booking</button><input id="sq" type="search" placeholder="🔍 Search by guest name" value="${esc(q)}" style="margin-bottom:12px"><div id="bl"></div>`);
   const draw=()=>{
     const s=q.trim().toLowerCase(),list=bookings.filter(vOk).filter(b=>String(b.name||"").toLowerCase().includes(s)).sort((x,y)=>y.in.localeCompare(x.in));
-    $("#bl").innerHTML=list.map(b=>{const bal=b.total-paid(b),n=nights(b);return `<div class="card" data-open="${b.id}" style="cursor:pointer"><div class="row sp"><b style="font-size:17px">${esc(b.name)}</b><span class="tag" style="background:${colr(b)}">${esc(lab(b))}</span></div>
+    $("#bl").innerHTML=list.map(b=>{const bal=b.total-paid(b),n=nights(b);return `<div class="card" data-open="${b.id}" style="cursor:pointer"><div class="row sp"><b style="font-size:17px">${esc(b.name)}</b><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn" data-a="chat" data-i="${b.id}" style="padding:4px 10px;font-size:12px">💬 WhatsApp</button><span class="tag" style="background:${colr(b)}">${esc(lab(b))}</span></span></div>
     <div style="margin-top:4px"><b>${fmt(b.in)} → ${fmt(b.out)}</b> · ${n} night${n>1?"s":""}</div>
     <small>${b.type==="pool"?"🔒 "+esc(VILLAS[1-b.villa])+" closed for privacy<br>":""}${gtxt(b)}</small>
     <div class="row sp" style="margin-top:8px;align-items:flex-end"><div style="text-align:left"><small>Advance ${inr(b.advance)}</small><br><b class="${bal>0?"neg":"pos"}">${bal>0?"Balance "+inr(bal):"Fully paid"}</b></div><div style="text-align:right"><small>Total</small><div style="font-size:24px;font-weight:800;color:var(--good);line-height:1.1">${inr(b.total)}</div></div></div>
-    <div class="row" style="margin-top:6px"><button class="btn" data-a="wa" data-i="${b.id}">WhatsApp</button><button class="btn o" data-a="wafile" data-i="${b.id}">📎 Invoice</button>
-    ${bal>0?`<button class="btn o" data-a="paid" data-i="${b.id}">Balance received</button>`:""}<button class="btn o" data-a="del" data-i="${b.id}" style="margin-left:auto">🗑</button></div></div>`}).join("")||"<p class=mut>No bookings found</p>"};
+    <div class="row" style="margin-top:6px"><button class="btn o" data-a="del" data-i="${b.id}" style="margin-left:auto">🗑</button></div></div>`}).join("")||"<p class=mut>No bookings found</p>"};
   draw();
   $("#sq").oninput=e=>{q=e.target.value;draw()};
   $("#nb").onclick=()=>openForm(null);
   a.onclick=async e=>{const b=e.target.closest("[data-a]");
     if(!b){const t=e.target.closest("[data-open]");if(t){from=null;bsel=t.dataset.open;bmode="view";render()}return}
     const bk=bookings.find(x=>x.id===b.dataset.i);if(!bk)return;
-    if(b.dataset.a==="wa")share(bk);if(b.dataset.a==="wafile")share(bk,true);
+    if(b.dataset.a==="chat")wachat(bk);
     if(b.dataset.a==="paid"){await db.collection("bookings").doc(bk.id).set({...strip(bk),balPaid:true});toast("Balance marked received")}
     if(b.dataset.a==="del"&&confirm("Delete this booking?"))await db.collection("bookings").doc(bk.id).delete()};
 }
@@ -262,6 +262,9 @@ function mkpdf(b){
   return d.output("blob");
 }
 async function pdf(b){const bl=mkpdf(b);const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=(b.inv||"invoice")+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+const wachat=(b,msg)=>{if(!b.phone)return toast("No phone number saved");window.open("https://wa.me/"+b.phone+(msg?"?text="+encodeURIComponent(msg):""),"_blank")};
+const reviewMsg=()=>`Hi,\nThank you for choosing ${BIZ}. We hope you had a relaxing time. We are always looking to improve, and your feedback means a lot to us. If you have a moment, could you let us know how your stay was? Is there anything we could do better next time?\nWe would love to hear it.\nWe hope to see you again soon.`;
+const mapsMsg=()=>`Please leave us a 5 star rating. It will be helpful to us.\n${MAP}\n\nThank you once again for choosing us.`;
 async function share(b,file){
   const bal=b.total-paid(b);
   let msg=`Hello ${b.name},\nThank you for booking ${plab(b)}.\n\nInvoice: ${b.inv||""}\nCheck-in: ${fmt(b.in)}\nCheck-out: ${fmt(b.out)} (${nights(b)} nights)\nTotal: ${R(b.total)}\nAdvance received: ${R(b.advance)}\n${bal>0?"Balance due at check-in: "+R(bal):"Fully paid ✅"}\n\nCheck-in ${CHECKIN} | Check-out ${CHECKOUT}\nLocation: ${MAP}\n\nWe look forward to hosting you!`;
