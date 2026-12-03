@@ -37,10 +37,14 @@ label{font-size:12px;color:var(--mut)}
 .bars i{display:inline-block;width:42%;border-radius:4px 4px 0 0;margin:0 1px}
 .hide{display:none}.neg{color:var(--bad)}.pos{color:var(--good)}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:99px;font-size:13px;display:none}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;align-items:center;justify-content:center;padding:20px}
+.spin{width:30px;height:30px;border:4px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:spn .8s linear infinite;margin:0 auto 10px}@keyframes spn{to{transform:rotate(360deg)}}
 </style></head><body>
 <header><div><h1>🏡 Villa Manager</h1><small id="sync">Connecting…</small></div><select id="vsel" style="width:auto;margin:0"></select></header>
 <main id="app"></main>
 <nav id="nav"></nav><div id="toast"></div>
+<div id="ld" class="ov"><div class="card" style="text-align:center;padding:20px 28px;margin:0"><div class="spin"></div><div id="ldt">Saving…</div></div></div>
+<div id="cf" class="ov"></div>
 <script>
 const VILLAS=["Pool Front Villa","Garden Front Villa"]; // rename here
 const COL=["var(--v1)","var(--v2)"],CATS=["Cleaning","Electricity","Water","Maintenance","Salary","Supplies","Internet","Other"];
@@ -80,7 +84,7 @@ async function init(){
   await pull();setInterval(()=>{if(!document.hidden&&!/INPUT|SELECT/.test(document.activeElement.tagName))pull()},8000);
 }
 function render(force){if(!force&&tab==="book"&&bmode==="form")return;
-  $("#vsel").style.display=(tab==="cal"||tab==="exp")?"none":"";
+  $("#vsel").style.display=(tab==="cal"||tab==="exp"||(tab==="book"&&bmode!=="list"))?"none":"";
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
   const a=$("#app");a.innerHTML="";
   ({dash,cal,book,exp})[tab](a);
@@ -94,7 +98,7 @@ function dash(a){
   const mb=bs.filter(b=>b.in.startsWith(ym)),me=ex.filter(e=>e.date.startsWith(ym));
   const rev=mb.reduce((s,b)=>s+ +b.total,0),rec=mb.reduce((s,b)=>s+paid(b),0),pend=rev-rec,cost=me.reduce((s,e)=>s+ +e.amount,0);
   const dim=new Date(cm.getFullYear(),cm.getMonth()+1,0).getDate();
-  let tn=0;for(let d=1;d<=dim;d++){const k=ym+"-"+String(d).padStart(2,"0");bookings.forEach(b=>{if(b.in<=k&&k<b.out)tn+=(b.type==="both"||b.villa==="both")?2:1})}
+  let tn=0;for(let d=1;d<=dim;d++){const k=ym+"-"+String(d).padStart(2,"0");bookings.forEach(b=>{if(b.in<=k&&k<b.out)tn+=(b.type==="both"||b.type==="pool"||b.villa==="both")?2:1})}
   const ms=[];for(let i=5;i>=0;i--){const d=new Date(cm.getFullYear(),cm.getMonth()-i,1),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
     ms.push([d.toLocaleString("en",{month:"short"}),bs.filter(b=>b.in.startsWith(k)).reduce((s,b)=>s+paid(b),0),ex.filter(e=>e.date.startsWith(k)).reduce((s,e)=>s+ +e.amount,0)])}
   const mx=Math.max(1,...ms.flatMap(m=>[m[1],m[2]]));
@@ -102,7 +106,7 @@ function dash(a){
   html(a,`<div class="row sp card"><button class="btn o" id="pm">‹</button><b>${cm.toLocaleString("en",{month:"long",year:"numeric"})}</b><button class="btn o" id="nm">›</button></div>
   <div class="grid"><div class="card kpi"><small>Booking value</small><b>${inr(rev)}</b></div><div class="card kpi"><small>Received</small><b class="pos">${inr(rec)}</b></div>
   <div class="card kpi"><small>Balance pending</small><b style="color:var(--v2)">${inr(pend)}</b></div><div class="card kpi"><small>Expenses</small><b class="neg">${inr(cost)}</b></div></div>
-  <div class="card kpi"><small>Total nights booked (all villas)</small><b>${tn} <small>of ${dim*2}</small> <span style="color:var(--pri)">· ${Math.round(tn/(dim*2)*100)}% occupancy</span></b><div style="background:var(--bg);height:8px;border-radius:4px;margin:6px 0"><div style="width:${Math.min(100,tn/(dim*2)*100)}%;height:8px;border-radius:4px;background:var(--pri)"></div></div><small>Both-villa bookings count 2 nights per day; private pool counts 1</small></div>
+  <div class="card kpi"><small>Total nights booked (all villas)</small><div class="row sp" style="align-items:baseline"><b>${tn} <small>of ${dim*2}</small></b><b style="color:var(--pri)">${Math.round(tn/(dim*2)*100)}% occupancy</b></div><div style="background:var(--bg);height:8px;border-radius:4px;margin:6px 0"><div style="width:${Math.min(100,tn/(dim*2)*100)}%;height:8px;border-radius:4px;background:var(--pri)"></div></div></div>
   <div class="card kpi"><small>Net profit (received − expenses)</small><b class="${rec-cost<0?"neg":"pos"}">${inr(rec-cost)}</b></div>
   <div class="card"><b>Last 6 months</b> <small>income <span class="pos">■</span> expense <span class="neg">■</span></small><div class="bars" style="margin-top:10px">${ms.map(m=>`<div><i style="height:${m[1]/mx*80}px;background:var(--good)"></i><i style="height:${m[2]/mx*80}px;background:var(--bad)"></i><br>${m[0]}</div>`).join("")}</div></div>
   <div class="card"><b>Upcoming guests</b>${up.map(b=>`<div class="row sp" style="margin-top:8px"><span>${esc(b.name)} <small>${esc(lab(b))}</small></span><small>${fmt(b.in)}</small></div>`).join("")||"<p class=mut>No upcoming bookings</p>"}</div>`);
@@ -120,7 +124,7 @@ function cal(a){
   <div class="card"><div class="cal">${g}</div><div class="row" style="margin-top:10px">${VILLAS.map((v,i)=>`<span class="tag" style="background:${COL[i]}">${esc(v)}</span>`).join("")}<span class="tag" style="background:#1e5fa8">Both villas</span><span class="tag" style="background:#7b4bb3">Private pool</span></div></div><div id="dd"></div>`);
   $("#pm").onclick=()=>{cm=new Date(y,m-1,1);render()};$("#nm").onclick=()=>{cm=new Date(y,m+1,1);render()};
   const show=k=>{const bk=bookings.filter(b=>vOk(b)&&b.in<=k&&k<b.out);
-    $("#dd").innerHTML=`<div class="card"><div class="row sp"><b style="font-size:16px">${fmt(k)}</b><button class="btn" data-new="${k}" style="padding:5px 10px;font-size:12px">+ New booking</button></div>`+(bk.map(b=>{const bal=b.total-paid(b);return `<div data-open="${b.id}" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer">
+    $("#dd").innerHTML=`<div class="card"><div class="row sp"><b style="font-size:16px">${fmt(k)}</b>${fullDay(k)?"":`<button class="btn" data-new="${k}" style="padding:5px 10px;font-size:12px">+ New booking</button>`}</div>`+(bk.map(b=>{const bal=b.total-paid(b);return `<div data-open="${b.id}" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer">
       <div class="row sp"><span style="font-size:19px;font-weight:700">${esc(b.name)}</span><span class="tag" style="background:${colr(b)}">${esc(lab(b))}</span></div>
       <div style="margin-top:2px"><b>${fmt(b.in)} → ${fmt(b.out)}</b> · ${nights(b)} night${nights(b)>1?"s":""}</div><small>${gtxt(b)}<br>${extH(b)}</small>
       <div class="row sp" style="margin-top:8px;align-items:flex-end"><div>${bal>0?`<small style="font-weight:400">Balance</small> <b style="font-size:17px;color:var(--bad)">${inr(bal)}</b>`:`<b style="font-size:17px;color:var(--good)">Fully paid</b>`}</div><div style="text-align:right"><small>Total</small><div style="font-size:22px;font-weight:800;color:var(--good);line-height:1.1">${inr(b.total)}</div></div></div></div>`}).join("")||"<p class=mut>No bookings for the day</p>")+`</div>`};
@@ -160,8 +164,8 @@ function detail(a,b){
   <div class="row"><button class="btn" id="dinv">📎 Invoice</button>${bal>0?`<button class="btn o" id="dbal">Balance received</button>`:""}</div>
   <div class="row" style="margin-top:8px"><button class="btn o" id="drv">⭐ Ask Review</button><button class="btn o" id="dmp">📍 Maps Review</button></div>`);
   $("#bk").onclick=()=>{bmode="list";bsel=null;if(from==="cal")tab="cal";from=null;render()};
-  $("#ed").onclick=()=>openForm(b);$("#dl").onclick=async()=>{if(!confirm("Delete this booking?"))return;await db.collection("bookings").doc(b.id).delete();bmode="list";bsel=null;if(from==="cal")tab="cal";from=null;toast("Booking deleted");render()};$("#dwa").onclick=()=>wachat(b);$("#drv").onclick=()=>wachat(b,reviewMsg());$("#dmp").onclick=()=>wachat(b,mapsMsg());$("#dinv").onclick=()=>share(b,true);
-  if($("#dbal"))$("#dbal").onclick=async()=>{await db.collection("bookings").doc(b.id).set({...strip(b),balPaid:true});toast("Balance marked received")};window.scrollTo(0,0);
+  $("#ed").onclick=()=>openForm(b);$("#dl").onclick=async()=>{if(!await askConfirm("Delete the booking of "+b.name+"?"))return;await W(()=>db.collection("bookings").doc(b.id).delete(),"Deleting…");bmode="list";bsel=null;if(from==="cal")tab="cal";from=null;toast("Booking deleted");render()};$("#dwa").onclick=()=>wachat(b);$("#drv").onclick=()=>wachat(b,reviewMsg());$("#dmp").onclick=()=>wachat(b,mapsMsg());$("#dinv").onclick=()=>share(b,true);
+  if($("#dbal"))$("#dbal").onclick=async()=>{await W(()=>db.collection("bookings").doc(b.id).set({...strip(b),balPaid:true}),"Updating…");toast("Balance marked received")};window.scrollTo(0,0);
 }
 function book(a){
   a.onclick=null;
@@ -169,14 +173,12 @@ function book(a){
   const sel=bmode==="view"?bookings.find(x=>x.id===bsel):null;
   if(sel)return detail(a,sel);
   bmode="list";
-  html(a,`<button class="btn" id="nb" style="width:100%;margin-bottom:10px">+ New booking</button><input id="sq" type="search" placeholder="🔍 Search by guest name" value="${esc(q)}" style="margin-bottom:12px"><div id="bl"></div>`);
+  html(a,`<div class="row" style="flex-wrap:nowrap;margin-bottom:12px"><button class="btn" id="nb" style="padding:7px 10px;font-size:12px;white-space:nowrap">+ New booking</button><input id="sq" type="search" placeholder="🔍 Search by name" value="${esc(q)}" style="margin:0;flex:1;min-width:0;padding:7px 10px"></div><div id="bl"></div>`);
   const draw=()=>{
     const s=q.trim().toLowerCase(),list=bookings.filter(vOk).filter(b=>String(b.name||"").toLowerCase().includes(s)).sort((x,y)=>y.in.localeCompare(x.in));
-    $("#bl").innerHTML=list.map(b=>{const bal=b.total-paid(b),n=nights(b);return `<div class="card" data-open="${b.id}" style="cursor:pointer"><div class="row sp"><b style="font-size:17px">${esc(b.name)}</b><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn" data-a="chat" data-i="${b.id}" style="padding:4px 10px;font-size:12px">💬 WhatsApp</button><span class="tag" style="background:${colr(b)}">${esc(lab(b))}</span></span></div>
-    <div style="margin-top:4px"><b>${fmt(b.in)} → ${fmt(b.out)}</b> · ${n} night${n>1?"s":""}</div>
+    $("#bl").innerHTML=list.map(b=>{const bal=b.total-paid(b),n=nights(b);return `<div class="card" data-open="${b.id}" style="cursor:pointer"><div class="row sp" style="align-items:flex-start;flex-wrap:nowrap"><div><b style="font-size:17px">${esc(b.name)}</b><div style="margin-top:4px"><b>${fmt(b.in)} → ${fmt(b.out)}</b> · ${n} night${n>1?"s":""}</div></div><div style="text-align:right"><span class="tag" style="background:${colr(b)}">${esc(lab(b))}</span><br><button class="btn" data-a="chat" data-i="${b.id}" style="padding:3px 9px;font-size:11px;margin-top:6px">💬 WhatsApp</button></div></div>
     <small>${b.type==="pool"?"🔒 "+esc(VILLAS[1-b.villa])+" closed for privacy<br>":""}${gtxt(b)}</small>
-    <div class="row sp" style="margin-top:8px;align-items:flex-end"><div style="text-align:left"><small>Advance ${inr(b.advance)}</small><br><b class="${bal>0?"neg":"pos"}">${bal>0?"Balance "+inr(bal):"Fully paid"}</b></div><div style="text-align:right"><small>Total</small><div style="font-size:24px;font-weight:800;color:var(--good);line-height:1.1">${inr(b.total)}</div></div></div>
-    <div class="row" style="margin-top:6px"><button class="btn o" data-a="del" data-i="${b.id}" style="margin-left:auto">🗑</button></div></div>`}).join("")||"<p class=mut>No bookings found</p>"};
+    <div class="row sp" style="margin-top:8px;align-items:flex-end"><div style="text-align:left"><small>Advance ${inr(b.advance)}</small><br><b class="${bal>0?"neg":"pos"}">${bal>0?"Balance "+inr(bal):"Fully paid"}</b></div><div style="text-align:right"><small>Total</small><div style="font-size:24px;font-weight:800;color:var(--good);line-height:1.1">${inr(b.total)}</div></div></div></div>`}).join("")||"<p class=mut>No bookings found</p>"};
   draw();
   $("#sq").oninput=e=>{q=e.target.value;draw()};
   $("#nb").onclick=()=>openForm(null);
@@ -213,7 +215,7 @@ async function save(){
   if(bookings.some(x=>x.id!==editId&&x.in<b.out&&b.in<x.out&&vs(x).some(i=>vs(b).includes(i))))return toast("Dates clash with another booking");
   if(!b.inv)b.inv="INV-"+b.in.replace(/-/g,"").slice(2)+"-"+String(bookings.length+1).padStart(3,"0");
   if(!db)return toast("Not connected");
-  if(editId)await db.collection("bookings").doc(editId).set(b);else await db.collection("bookings").add(b);
+  await W(()=>editId?db.collection("bookings").doc(editId).set(b):db.collection("bookings").add(b),editId?"Updating booking…":"Saving booking…");
   bmode="list";bsel=null;from=null;toast(old?"Booking updated":"Booking saved");render();
 }
 
@@ -261,22 +263,29 @@ function mkpdf(b){
   col(mut);nm();sz(8);T("Thank you for choosing "+BIZ+". This is a computer-generated invoice.",105,291,{align:"center"});
   return d.output("blob");
 }
-async function pdf(b){const bl=mkpdf(b);const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=(b.inv||"invoice")+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+async function pdf(b){const bl=mkpdf(b);const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=pname(b)+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+let ldn=0;
+const ldShow=t=>{ldn++;$("#ldt").textContent=t||"Saving…";$("#ld").style.display="flex"};
+const ldHide=()=>{if(--ldn<=0){ldn=0;$("#ld").style.display="none"}};
+const W=async(f,t)=>{ldShow(t);try{return await f()}finally{ldHide()}};
+const askConfirm=m=>new Promise(res=>{const o=$("#cf");o.innerHTML=`<div class="card" style="max-width:320px;width:100%;text-align:center;margin:0"><b style="font-size:16px">${esc(m)}</b><p class="mut" style="margin:8px 0 14px">This cannot be undone.</p><div class="row" style="justify-content:center"><button class="btn o" id="cfn">Cancel</button><button class="btn r" id="cfy">Delete</button></div></div>`;o.style.display="flex";const done=v=>{o.style.display="none";res(v)};$("#cfn").onclick=()=>done(false);$("#cfy").onclick=()=>done(true)});
+const pname=b=>{const x=new Date(b.in+"T00:00:00");return String(b.name||"Guest").trim().replace(/[^\w\- ]/g,"")+"-"+String(x.getDate()).padStart(2,"0")+x.toLocaleString("en",{month:"short"})};
+const fullDay=k=>{const o=new Set();bookings.forEach(b=>{if(b.in<=k&&k<b.out)vs(b).forEach(i=>o.add(i))});return o.size>=2};
 const wachat=(b,msg)=>{if(!b.phone)return toast("No phone number saved");window.open("https://wa.me/"+b.phone+(msg?"?text="+encodeURIComponent(msg):""),"_blank")};
 const reviewMsg=()=>`Hi,\nThank you for choosing ${BIZ}. We hope you had a relaxing time. We are always looking to improve, and your feedback means a lot to us. If you have a moment, could you let us know how your stay was? Is there anything we could do better next time?\nWe would love to hear it.\nWe hope to see you again soon.`;
 const mapsMsg=()=>`Please leave us a 5 star rating. It will be helpful to us.\n${MAP}\n\nThank you once again for choosing us.`;
 async function share(b,file){
   const bal=b.total-paid(b);
   let msg=`Hello ${b.name},\nThank you for booking ${plab(b)}.\n\nInvoice: ${b.inv||""}\nCheck-in: ${fmt(b.in)}\nCheck-out: ${fmt(b.out)} (${nights(b)} nights)\nTotal: ${R(b.total)}\nAdvance received: ${R(b.advance)}\n${bal>0?"Balance due at check-in: "+R(bal):"Fully paid ✅"}\n\nCheck-in ${CHECKIN} | Check-out ${CHECKOUT}\nLocation: ${MAP}\n\nWe look forward to hosting you!`;
-  if(file){const f=new File([mkpdf(b)],(b.inv||"invoice")+".pdf",{type:"application/pdf"});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});return}}catch(e){if(e.name==="AbortError")return}toast("This phone cannot attach files – use the WhatsApp button");return}
+  if(file){const f=new File([mkpdf(b)],pname(b)+".pdf",{type:"application/pdf"});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});return}}catch(e){if(e.name==="AbortError")return}toast("This phone cannot attach files – use the WhatsApp button");return}
   if(typeof API!=="undefined"&&!API.startsWith("PASTE")){
-    toast("Preparing invoice link…");
+    ldShow("Preparing invoice…");
     try{
       const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.onerror=rej;r.readAsDataURL(mkpdf(b))});
-      const r=await (await fetch(API,{method:"POST",body:JSON.stringify({pass:PASS,action:"upload",name:(b.inv||"invoice")+(b.balPaid?"-paid":"-advance")+".pdf",data:b64})})).json();
+      const r=await (await fetch(API,{method:"POST",body:JSON.stringify({pass:PASS,action:"upload",name:pname(b)+".pdf",data:b64})})).json();
       if(!r.url)throw 0;
       msg=msg.replace("\n\nWe look forward","\n\nInvoice PDF: "+r.url+"\n\nWe look forward");
-    }catch(e){toast("Could not create PDF link – sending text only")}
+    }catch(e){toast("Could not create PDF link – sending text only")}finally{ldHide()}
   }
   location.href="https://wa.me/"+b.phone+"?text="+encodeURIComponent(msg);
 }
@@ -290,8 +299,8 @@ function exp(a){
   <div class="card kpi"><small>Total shown</small><b class="neg">${inr(tot)}</b></div>
   ${list.map(e=>`<div class="card row sp"><div><b>${esc(e.cat)}</b><br><small>${fmt(e.date)} ${esc(e.note)}</small></div><div><b>${inr(e.amount)}</b> <button class="btn o" data-x="${e.id}">🗑</button></div></div>`).join("")}`);
   $("#se").onclick=async()=>{const x={villa:"both",date:$("#e_d").value,amount:+$("#e_a").value,cat:$("#e_c").value,note:$("#e_n").value};
-    if(!x.amount||!x.date||!db)return toast("Enter amount");await db.collection("expenses").add(x);toast("Expense added")};
-  a.onclick=async e=>{const b=e.target.closest("[data-x]");if(b&&confirm("Delete expense?"))await db.collection("expenses").doc(b.dataset.x).delete()};
+    if(!x.amount||!x.date||!db)return toast("Enter amount");await W(()=>db.collection("expenses").add(x),"Saving expense…");toast("Expense added")};
+  a.onclick=async e=>{const b=e.target.closest("[data-x]");if(b&&await askConfirm("Delete this expense?"))await W(()=>db.collection("expenses").doc(b.dataset.x).delete(),"Deleting…")};
 }
 render();init();
 </script></body></html>
