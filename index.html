@@ -209,7 +209,7 @@ function formUI(a){
   <div class="grid"><div><label id="f_il">Check-in</label><input id="f_i" type="date" value="${esc(x.in)}"></div><div id="f_ow"><label>Check-out</label><input id="f_o" type="date" value="${esc(x.out)}"></div>
   <div><label>Adults</label><input id="f_ad" type="number" min="0" value="${x.adults||x.guests||2}"></div><div><label>Children</label><input id="f_ch" type="number" min="0" value="${x.children||0}"></div><div><label>Total amount ₹</label><input id="f_t" type="number" inputmode="numeric" value="${esc(x.total)}"></div>
   <div><label>Advance received ₹</label><input id="f_a" type="number" inputmode="numeric" value="${x.advance||0}"></div><div><label>Balance received?</label><select id="f_bp"><option value="0">No</option><option value="1">Yes</option></select></div></div>
-  <div class="grid" id="f_adw"><div><label>AC</label><select id="f_ac"><option>No</option><option>Yes</option></select><small>AC is available in one villa only</small></div><div id="f_bfw"><label>Breakfast</label><select id="f_bf"><option>No</option><option>Yes</option></select></div><div id="f_fiw"><label>Campfire</label><select id="f_fi"><option>No</option><option>Yes</option></select></div></div>
+  <div class="grid" id="f_adw"><div><label>AC</label><select id="f_ac"><option>No</option><option>Yes</option></select><small>AC is available in one villa only</small></div><div id="f_bfw"><label>Breakfast </label><select id="f_bf"><option>No</option><option>Yes</option></select></div><div id="f_fiw"><label>Campfire</label><select id="f_fi"><option>No</option><option>Yes</option></select></div></div>
   <div class="row"><button class="btn" id="sv" style="flex:1">${b?"Save changes":"Save booking"}</button><button class="btn o" id="cx">Cancel</button></div>`;
   $("#f_ty").value=x.type||"single";$("#f_it").value=x.idType||"Aadhaar";$("#f_ac").value=x.ac||"No";$("#f_bf").value=x.bf||"No";$("#f_fi").value=x.fire||"No";$("#f_v").value=x.villa==="both"?0:x.villa;$("#f_bp").value=x.balPaid?"1":"0";
   const tg=()=>{const t=$("#f_ty").value;$("#f_vw").style.display=t==="both"?"none":"";$("#f_ow").style.display=t==="day"?"none":"";$("#f_il").textContent=t==="day"?"Date":"Check-in";$("#f_idw").style.display=t==="day"?"none":"";$("#f_bfw").style.display=$("#f_fiw").style.display=t==="day"?"none":"";$("#f_vl").textContent=t==="pool"?"Villa with the pool (the other villa will be closed)":"Villa"};
@@ -230,7 +230,7 @@ async function save(){
 
 /* ---------- Invoice PDF + WhatsApp ---------- */
 const R=n=>"Rs. "+Math.round(n).toLocaleString("en-IN");
-const plab=b=>(b.type==="both"||b.villa==="both")?"2 Villas (Entire Property)":b.type==="pool"?lab(b)+" - exclusive use":lab(b)+" (One Villa only)";
+const plab=b=>(b.type==="both"||b.villa==="both")?"2 Villa (Entire Property)":b.type==="pool"?lab(b)+" - exclusive use":lab(b)+" (One Villa only)";
 const fd=fmt;
 function mkpdf(b){
   const {jsPDF}=window.jspdf,d=new jsPDF(),bal=isC(b)?0:b.total-paid(b),full=bal<=0,day=b.type==="day";
@@ -266,7 +266,7 @@ function mkpdf(b){
   lv("Property",plab(b),14,126);lv("Guests",ad+" adult"+(ad>1?"s":"")+(ch?", "+ch+" child"+(ch>1?"ren":""):""),108,126);
   /* inclusions (centered) */
   const it=[b.ac==="Yes"?["AC","p"]:["Non-AC","o"]];
-  if(!day){it.push(b.bf==="Yes"?["Breakfast","p"]:["Breakfast not included","o"]);if(b.fire==="Yes")it.push(["Campfire","b"])}
+  if(!day){it.push(b.bf==="Yes"?["Breakfast Included","p"]:["Breakfast not included","o"]);if(b.fire==="Yes")it.push(["Campfire","b"])}
   const ws=it.map(i=>tw(i[0],8)+7);let ix=105-(ws.reduce((a,v)=>a+v,0)+3*(ws.length-1))/2;
   it.forEach((i,k)=>{const w=ws[k];
     if(i[1]==="p"){box(ix,140,w,6.6,3.3,GP,GD,.18);T(i[0],ix+w/2,144.4,8,"bold",GD,"center")}
