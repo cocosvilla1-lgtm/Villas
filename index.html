@@ -2,13 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wayanad Cocos Villa</title>
+<script>try{var t=localStorage.getItem("th");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f6b57"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wayanad Cocos Villa">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2a26;--mut:#6b7772;--line:#e4e0d6;--pri:#0f6b57;--v1:#0f6b57;--v2:#c2571a;--bad:#b3261e;--good:#1b7f3b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111716;--card:#1a2321;--ink:#e8efec;--mut:#92a29c;--line:#2b3834;--pri:#3fb59a;--v1:#3fb59a;--v2:#f08a4b;--bad:#ff8a80;--good:#6fd48a}}
-:root[data-theme=dark]{--bg:#111716;--card:#1a2321;--ink:#e8efec;--mut:#92a29c;--line:#2b3834;--pri:#3fb59a;--v1:#3fb59a;--v2:#f08a4b;--bad:#ff8a80;--good:#6fd48a}
+:root{--bg:#fafafa;--card:#fff;--ink:#1d2a26;--mut:#6b7772;--line:#e6e8e7;--pri:#0f6b57;--v1:#0f6b57;--v2:#c2571a;--bad:#b3261e;--good:#1b7f3b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#121212;--ink:#ececec;--mut:#9a9a9a;--line:#2a2a2a;--pri:#3fb59a;--v1:#3fb59a;--v2:#f08a4b;--bad:#ff8a80;--good:#6fd48a}}
+:root[data-theme=dark]{--bg:#000;--card:#121212;--ink:#ececec;--mut:#9a9a9a;--line:#2a2a2a;--pri:#3fb59a;--v1:#3fb59a;--v2:#f08a4b;--bad:#ff8a80;--good:#6fd48a}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
 header{padding:16px 16px 6px;display:flex;justify-content:space-between;align-items:center}
@@ -43,7 +44,7 @@ label{font-size:12px;color:var(--mut)}
 </style></head><body>
 <div id="sp"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAIAAABJgmMcAAAFi0lEQVR42u3dX2wURRwH8NmZ3fvT9nrttcdxbbGl9Y6FQg3lIC2l8kdFpGILVAig/FURqFR8ULRAghrhVUx8sFGIiQ+ogaQQYzQajQ9ClVAaitRCLQgFCkVpS29vZ2bHBx5ExMLB7t0iv+9js7e399nf7fzZ2avkXbcQQcwLBgIABVAAhQAogAIoBEABFEAhAAqgAAqgEAAFUACFACiAAigEQAEUQCEAep+DCoS4YQCoeaDCyPakU84A9G7DOO/XoqunPrF//eaCrIBGqc0PmLgmjbXtwWlUz88a9srjNVtrFg9Lz5ihlnzZduhi/xUZE0mSADS+xCgtyA7srWuYW1omIQkh5Pd4ayMVgfSMr4+1YAnb09SmoDFKC/2BffVbRg3Pvf7vHpd78oOqx+n+6uhhgu1oajtQIUSMsUJ/YG9dQziQc9NtyopGpbpcX7QeQggRjAH0P2MIoTP6zrylO5asHuHLHmLL8iLVl+rpvnL57B+9CiEAenNNxtn2p5dvmFntdjhuuf2kwnBtpOJgZ/uJnnMOWYZu0z+iM6ZRfdv8ZfWPPnX7r/Klpu1e8+qU8OhBPQYV+ncG9dj4/KJNTy5YO6Mq3temOJxVJRN/PHn8RM85hchJb6aSD3o1plWGi5te2lQRGnNne0h1OmvGl3X19pzu7dE5wxK+f0EH9VhluPizNRt9aZ672Y/b4aiNVISH5za1NHPDwMmr06SBGsLQOSsvVD9duzE7Ld2UfarBPDU4Yl/LQW7wZNVpckAZ5zKWd66s31K9KDMl1cQ9q8E8NZi3r6U5RqmcjO5UEkAp5wohu1a+PG/CZCu6O2owTx2ed+RM16X+vsR3+xMNSjnLTElrXF5XU1pm3buowbxVlY91Xjx/+NRJJbFd1IS+Wb8WfaZ82o5FL3hN/ZrfNE5Z+XDFeiHQJwe+87jc/8MK7deiS8qnNS6rS3W6EjRokfDskkhXb09zZ7tC5MQ0/YkA5YYxoEWfLZ/euLzOKSsJ/QJiMrskUpxb0Nz565Xo1QRcUi0H1RkLejM3zVnw9rylSRlxy5iMzc2fEhqzv+WnPi1qtam1oDFG/Z703S9urI1UJHeeLZjhqwiN2d/a3KdFZWxhdwpbWZt0mMe7Z13DpMKQHaYtJo4M7VnX4Pd4B2LaPVahAgnGjfws/+dr3yjNL0K2SU6G75HRDymEHOhsJwRfu7Nid1CB0ICmvVY1/+NVGx7I8iObJeDNmDVugs7ZN8eOOGRFsjmoEEKj+utVC96sWWKfSd9/Z7pawg3x/fFWLEnmjvrNBKWcaZQ2zFm4tXoxsn2mq+MMIY6ePX1V10xsMCWzfnMkqsdKRoxcPXXWcw/PRPdOfrt0ofb97UfPdLkdThtVKOW8tKCoaf3mynAxuqeSmZI2t7T8h4627j8vm1Kn5lzmsCRplD6/6z1m8Ouup4hg/NGKer8n3SZ8F/v7Vu58lxvG9aNQGRONUrMGpuaAEozbz59pO3vqhgZKJkSjun3qUaP6t78cYZzfcOtJJsSs3r5pDbGMbzyma6C2WtwhSZJLcTDMrTsqWHALoAAKoBAABVAAhSS2H2pWmGH83NXBOB96slIgIRMSKQjJNltwazvQgZhWveOty4MDQ8+qGcLwpaS1b/sgw50CoEMOZhByKQ634rglqEtx2PCpBbiGAiiAAigEQAEUQCEACqAACgFQAAVQAIUAKIACKMSeoPE+wRrX9pbu/M4iWfpP/iSEQoEchcRxo4ULo+NC9+380h3BOBTIIfEs6KacdVzoFpYWkKWnSyDU1n1axPkJbnNxPjeM1t+74jvBEorr7NoOFCFrP4ANn4uARglAARRAIQAKoAAKAVAABVAIgAIogAIoBEABFEAhAAqgAAoBUAAFUAiAWpe/AGLOxgZut4eKAAAAAElFTkSuQmCC" width="96" height="96" alt="" style="border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.25)"><div style="font-size:26px;font-weight:700;color:#fff;margin-top:16px;letter-spacing:.3px;text-align:center;padding:0 20px">Wayanad Cocos Villa</div></div>
 
-<header><div><h1>🏡 Wayanad Cocos Villa</h1><small id="sync">Connecting…</small></div><select id="vsel" style="width:auto;margin:0"></select></header>
+<header><div><h1>🏡 Wayanad Cocos Villa</h1><small id="sync">Connecting…</small></div><div class="row" style="flex-wrap:nowrap;gap:8px"><select id="vsel" style="width:auto;margin:0"></select><button id="tgl" class="btn o" style="padding:5px 10px;font-size:15px">🌙</button></div></header>
 <main id="app"></main>
 <nav id="nav"></nav><div id="toast"></div>
 <div id="ld" class="ov"><div class="card" style="text-align:center;padding:20px 28px;margin:0"><div class="spin"></div><div id="ldt">Saving…</div></div></div>
@@ -76,11 +77,11 @@ async function pull(){
   try{
     const r=await (await fetch(API+"?pass="+encodeURIComponent(PASS))).json();
     if(r.error){PASS="";localStorage.removeItem("vp");$("#sync").textContent="Wrong passcode – reload";return}
-    $("#sync").textContent=(r.v>=3?"● Synced ":"⚠ OLD SCRIPT – redeploy Code.gs as New version · ")+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    $("#sync").textContent=(r.v>=4?"● Synced ":"⚠ OLD SCRIPT – redeploy Code.gs as New version · ")+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     const j=JSON.stringify(r);if(j!==last){last=j;bookings=r.bookings;expenses=r.expenses;render()}
   }catch(e){$("#sync").textContent="Offline – retrying"}
 }
-const send=async o=>{try{const r=await (await fetch(API,{method:"POST",body:JSON.stringify({pass:PASS,...o})})).json();if(r.error)throw new Error(r.error);await pull()}catch(e){toast("Save failed – check internet")}};
+const send=async o=>{try{const r=await (await fetch(API,{method:"POST",body:JSON.stringify({pass:PASS,...o})})).json();if(r.error)throw 0;await pull()}catch(e){toast("Save failed – check internet")}};
 db={collection:n=>({add:d=>send({action:"save",sheet:n,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),data:d}),doc:id=>({set:d=>send({action:"save",sheet:n,id,data:d}),delete:()=>send({action:"delete",sheet:n,id})})})};
 async function init(){
   if(API.startsWith("PASTE")){$("#sync").textContent="Set API URL in index.html";return}
@@ -255,18 +256,6 @@ function formUI(a){
   idList=b&&b.idFile?idN(b).map(id=>({kind:"old",id})):[];renderIds();
   $("#idcam").onclick=()=>$("#idc").click();$("#idpick").onclick=()=>$("#idp").click();$("#idc").onchange=e=>{const fs=[...e.target.files];e.target.value="";pickIds(fs)};$("#idp").onchange=e=>{const fs=[...e.target.files];e.target.value="";pickIds(fs)};$("#sv").onclick=save;$("#cx").onclick=()=>{bmode=b?"view":"list";bsel=b?b.id:null;if(!b&&from==="cal"){tab="cal";from=null}render()};window.scrollTo(0,0);
 }
-function nextInv(dateStr){
-  const prefix="INV-"+String(dateStr||today()).replace(/-/g,"").slice(2)+"-";
-  let maxSeq=0;
-  bookings.forEach(b=>{
-    const inv=String(b.inv||"");
-    if(inv.startsWith(prefix)){
-      const n=parseInt(inv.slice(prefix.length),10);
-      if(!Number.isNaN(n)&&n>maxSeq)maxSeq=n;
-    }
-  });
-  return prefix+String(maxSeq+1).padStart(3,"0");
-}
 async function save(){
   const old=editId?bookings.find(x=>x.id===editId):null,ty=$("#f_ty").value;
   const b={type:ty,villa:ty==="both"?"both":+$("#f_v").value,name:$("#f_n").value.trim(),phone:$("#f_p").value.replace(/\D/g,""),in:$("#f_i").value,out:$("#f_o").value,adults:+$("#f_ad").value||0,children:+$("#f_ch").value||0,guests:(+$("#f_ad").value||0)+(+$("#f_ch").value||0),idType:$("#f_it").value,idNo:$("#f_id").value.trim(),ac:$("#f_ac").value,bf:$("#f_bf").value,fire:$("#f_fi").value,total:+$("#f_t").value,advance:+$("#f_a").value||0,balPaid:$("#f_bp").value==="1",created:old?old.created:today(),inv:old?(old.inv||""):"",status:old?(old.status||""):""};
@@ -277,14 +266,14 @@ async function save(){
   if(!b.name||!b.in||!b.out||(ty!=="day"&&b.out<=b.in)||!b.total||b.guests<1)return toast("Fill name, dates, guests and total");
   if(b.advance>b.total)return toast("Advance exceeds total");
   if(ty!=="day"&&bookings.some(x=>x.id!==editId&&!isC(x)&&x.type!=="day"&&x.in<b.out&&b.in<x.out&&vs(x).some(i=>vs(b).includes(i))))return toast("Dates clash with another booking");
-  if(!b.inv)b.inv=nextInv(b.in);
+  if(!b.inv)b.inv="INV-"+b.in.replace(/-/g,"").slice(2)+"-"+String(bookings.length+1).padStart(3,"0");
   if(!db)return toast("Not connected");
   const oldIds=old?idN(old):[],keep=idList.filter(i=>i.kind==="old").map(i=>i.id),news=idList.filter(i=>i.kind==="new");
   let ids=ty==="day"?oldIds:[...keep];const removed=ty==="day"?[]:oldIds.filter(id=>!keep.includes(id)),added=[];
   if(ty!=="day"&&news.length){
     ldShow("Uploading ID files…");
     try{for(let k=0;k<news.length;k++){added.push(await idPut(pname(b)+"-ID"+(keep.length+k+1),news[k].mime,news[k].data))}}
-    catch(e){ldHide();if(added.length)idDel(added);return toast("ID upload failed – booking not saved")}
+    catch(e){ldHide();if(added.length)idDel(added);const msg=String(e&&e.message||e||"Unknown error");popup("ID upload failed",`<p>${esc(msg)}</p>`+(typeof API!=="undefined"?`<p class="mut" style="font-size:13px">Most common fix: in Apps Script click Deploy → Manage deployments → Edit (pencil) → Version: <b>New version</b> → Deploy, and approve the Google Drive permission. Then reopen the app and try again.</p>`:"")+`<p class="mut" style="font-size:13px">The booking was not saved.</p>`);return}
     ldHide();ids=[...keep,...added];
   }
   b.idFile=ids.join(",");
@@ -333,44 +322,44 @@ function mkpdf(b){
     box(px,68.5,pw2,9,4.5,PF);fc(TL);d.circle(px+7,73,2.1,"F");fc(PF);d.circle(px+7.9,72.4,1.8,"F");T(nt,px+10.8,74.4,10,"bold",TL);
     dc(CB);d.setLineWidth(.3);d.line(95,82,115,82)}
   /* guest */
-  head("GUEST & BOOKING",105);
+  head("GUEST & BOOKING",99);
   const ph=String(b.phone||"").replace(/\D/g,""),phs=ph?(ph.length===10?"+91 "+ph:"+"+ph):"-",ad=b.adults||b.guests||1,ch=b.children||0;
-  lv("Guest",String(b.name||""),14,113);lv("Phone",phs,108,113);
-  lv("Property",plab(b),14,126);lv("Guests",ad+" adult"+(ad>1?"s":"")+(ch?", "+ch+" child"+(ch>1?"ren":""):""),108,126);
+  lv("Guest",String(b.name||""),14,107);lv("Phone",phs,108,107);
+  lv("Property",plab(b),14,120);lv("Guests",ad+" adult"+(ad>1?"s":"")+(ch?", "+ch+" child"+(ch>1?"ren":""):""),108,120);
   /* inclusions (centered) */
   const it=[b.ac==="Yes"?["AC","p"]:["Non-AC","o"]];
   if(!day){it.push(b.bf==="Yes"?["Breakfast","p"]:["Breakfast not included","o"]);if(b.fire==="Yes")it.push(["Campfire","b"])}
   const ws=it.map(i=>tw(i[0],8)+7);let ix=105-(ws.reduce((a,v)=>a+v,0)+3*(ws.length-1))/2;
   it.forEach((i,k)=>{const w=ws[k];
-    if(i[1]==="p"){box(ix,140,w,6.6,3.3,GP,GD,.18);T(i[0],ix+w/2,144.4,8,"bold",GD,"center")}
-    else if(i[1]==="b"){box(ix,140,w,6.6,1,GD);T(i[0],ix+w/2,144.4,8,"bold",WH,"center")}
-    else{box(ix,140,w,6.6,3.3,[244,245,245],[190,196,194],.18);T(i[0],ix+w/2,144.4,8,"bold",MUT,"center")}ix+=w+3});
-  if(b.ac==="Yes")T("AC is available in one villa only",105,151.5,7.5,"italic",MUT,"center");
+    if(i[1]==="p"){box(ix,133,w,6.6,3.3,GP,GD,.18);T(i[0],ix+w/2,137.4,8,"bold",GD,"center")}
+    else if(i[1]==="b"){box(ix,133,w,6.6,1,GD);T(i[0],ix+w/2,137.4,8,"bold",WH,"center")}
+    else{box(ix,133,w,6.6,3.3,[244,245,245],[190,196,194],.18);T(i[0],ix+w/2,137.4,8,"bold",MUT,"center")}ix+=w+3});
+  if(b.ac==="Yes")T("AC is available in one villa only",105,144.5,7.5,"italic",MUT,"center");
   /* payment */
-  head("PAYMENT SUMMARY",160);
+  head("PAYMENT SUMMARY",152);
   if(!full){
-    T("Total booking amount",14,169,10);T(R(b.total),196,169,10,"bold",INK,"right");
-    T("Advance received",14,176,10);T(R(b.advance),196,176,10,"bold",INK,"right");
-    box(14,181,182,12,2,[253,236,224]);T("Balance due at check-in",19,188.5,11.5,"bold",INK);T(R(bal),191,188.5,13,"bold",OR,"right");
+    T("Total booking amount",14,161,10);T(R(b.total),196,161,10,"bold",INK,"right");
+    T("Advance received",14,168,10);T(R(b.advance),196,168,10,"bold",INK,"right");
+    box(14,173,182,12,2,[253,236,224]);T("Balance due at check-in",19,180.5,11.5,"bold",INK);T(R(bal),191,180.5,13,"bold",OR,"right");
   }else{
-    T("Advance received",14,169,10);T(R(b.advance),196,169,10,"bold",INK,"right");
-    if(b.total-b.advance>0){T("Balance received",14,176,10);T(R(b.total-b.advance),196,176,10,"bold",INK,"right")}
-    box(14,181.5,182,16,2,GP,GD,.3);
-    T("TOTAL RESERVATION AMOUNT",19,187.3,7,"bold",MUT);T(R(b.total),19,194.6,17,"bold",GD);
-    box(152,185.5,38,8.5,4.25,GD);dc(WH);d.setLineWidth(.6);d.line(156,189.8,157.8,191.6);d.line(157.8,191.6,161,187.8);
-    T("FULLY PAID",163,191.1,9,"bold",WH);
+    T("Advance received",14,161,10);T(R(b.advance),196,161,10,"bold",INK,"right");
+    if(b.total-b.advance>0){T("Balance received",14,168,10);T(R(b.total-b.advance),196,168,10,"bold",INK,"right")}
+    box(14,173.5,182,16,2,GP,GD,.3);
+    T("TOTAL RESERVATION AMOUNT",19,179.3,7,"bold",MUT);T(R(b.total),19,186.6,17,"bold",GD);
+    box(152,177.5,38,8.5,4.25,GD);dc(WH);d.setLineWidth(.6);d.line(156,181.8,157.8,183.6);d.line(157.8,183.6,161,179.8);
+    T("FULLY PAID",163,183.1,9,"bold",WH);
   }
   /* policies + location */
-  box(14,201,182,84,3,WH,LN,.28);dc(LN);d.setLineWidth(.2);d.line(105,207,105,279);
-  T("PROPERTY POLICIES",20,210,8.5,"bold",G);T("LOCATION",111,210,8.5,"bold",G);
-  box(19,214,81,7.5,2,[253,236,236],RD,.28);T("1.  Advance payment is not refundable.",22,219,8.5,"bold",RD);
-  let y=228;["Outdoor activities are allowed until 10:00 PM.","Loud noise and loud music are not permitted on the property.","Guests will be held financially responsible for any damage to the property or its belongings.","Please take a shower before entering the swimming pool.","Food and drinks are not allowed inside the swimming pool area."].forEach((t,k)=>{
-    T((k+2)+".",20,y,8,"bold",INK);split(t,76,8).forEach(ln=>{T(ln,25.5,y,8,"normal",INK);y+=4.3});y+=2.2});
-  if(window.qrcode){const q=qrcode(0,"M");q.addData(MAP);q.make();const n=q.getModuleCount(),m=34/n;fc([0,0,0]);for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d.rect(133.5+c*m,218+r*m,m+.05,m+.05,"F")}
-  T("Scan the QR code or tap the link",150.5,258,8.5,"bold",INK,"center");T("to open Google Maps",150.5,262.3,8.5,"bold",INK,"center");
-  T(MAP,150.5,268,7.5,"normal",BL,"center");const mw=tw(MAP,7.5,"normal");dc(BL);d.setLineWidth(.15);d.line(150.5-mw/2,269,150.5+mw/2,269);d.link(150.5-mw/2,264.5,mw,5,{url:MAP});
-  split(ADDR,80,7.5).slice(0,2).forEach((l,i)=>T(l,150.5,273.5+i*4,7.5,"normal",MUT,"center"));
-  T("Thank you for choosing "+BIZ+". This is a computer-generated invoice.",105,292,7.5,"normal",MUT,"center");
+  box(14,194,182,94,3,WH,LN,.28);dc(LN);d.setLineWidth(.2);d.line(105,200,105,282);
+  T("PROPERTY POLICIES",20,203,8.5,"bold",G);T("LOCATION",111,203,8.5,"bold",G);
+  box(19,207,81,7.5,2,[253,236,236],RD,.28);T("1.  Advance payment is not refundable.",22,212,8.5,"bold",RD);
+  let y=221;["Outdoor activities are allowed until 10:00 PM.","Loud noise and loud music are not permitted on the property.","Guests will be held financially responsible for any damage to the property or its belongings.","Please take a shower before entering the swimming pool.","Food and drinks are not allowed inside the swimming pool area.","In the event of a late check-in, guests may be required to check in by themselves, submit their ID and pay the amount online.","Guests must not leave the property in a messy state. Food waste must be cleared from the table and used utensils washed before check-out, failing which an additional cleaning fee may apply."].forEach((t,k)=>{
+    T((k+2)+".",20,y,7.2,"bold",INK);split(t,74,7.2).forEach(ln=>{T(ln,25.5,y,7.2,"normal",INK);y+=3.8});y+=2});
+  if(window.qrcode){const q=qrcode(0,"M");q.addData(MAP);q.make();const n=q.getModuleCount(),m=34/n;fc([0,0,0]);for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d.rect(133.5+c*m,211+r*m,m+.05,m+.05,"F")}
+  T("Scan the QR code or tap the link",150.5,251,8.5,"bold",INK,"center");T("to open Google Maps",150.5,255.3,8.5,"bold",INK,"center");
+  T(MAP,150.5,261,7.5,"normal",BL,"center");const mw=tw(MAP,7.5,"normal");dc(BL);d.setLineWidth(.15);d.line(150.5-mw/2,262,150.5+mw/2,262);d.link(150.5-mw/2,257.5,mw,5,{url:MAP});
+  split(ADDR,80,7.5).slice(0,2).forEach((l,i)=>T(l,150.5,266.5+i*4,7.5,"normal",MUT,"center"));
+  T("Thank you for choosing "+BIZ+". This is a computer-generated invoice.",105,293.5,7.5,"normal",MUT,"center");
   return d.output("blob");
 }
 async function pdf(b){const bl=mkpdf(b);const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=pname(b)+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
@@ -381,8 +370,7 @@ const W=async(f,t)=>{ldShow(t);try{return await f()}finally{ldHide()}};
 const askConfirm=m=>new Promise(res=>{const o=$("#cf");o.innerHTML=`<div class="card" style="max-width:320px;width:100%;text-align:center;margin:0"><b style="font-size:16px">${esc(m)}</b><p class="mut" style="margin:8px 0 14px">This cannot be undone.</p><div class="row" style="justify-content:center"><button class="btn o" id="cfn">Cancel</button><button class="btn r" id="cfy">Delete</button></div></div>`;o.style.display="flex";o.onclick=null;const done=v=>{o.style.display="none";res(v)};$("#cfn").onclick=()=>done(false);$("#cfy").onclick=()=>done(true)});
 const pname=b=>{const x=new Date(b.in+"T00:00:00");return String(b.name||"Guest").trim().replace(/[^\w\- ]/g,"")+"-"+String(x.getDate()).padStart(2,"0")+x.toLocaleString("en",{month:"short"})};
 const fullDay=k=>{const o=new Set();bookings.forEach(b=>{if(b.in<=k&&k<b.out)vs(b).forEach(i=>o.add(i))});return o.size>=2};
-const waPhone=b=>{const p=String(b.phone||"").replace(/\D/g,"");return p.length===10?"91"+p:p};
-const tel=b=>{const p=waPhone(b);return p?"tel:+"+p:"tel:"};
+const tel=b=>{const p=String(b.phone||"").replace(/\D/g,"");return "tel:"+(p.length===10?"+91":"+")+p};
 const askRefund=()=>new Promise(res=>{const o=$("#cf");o.innerHTML=`<div class="card" style="max-width:320px;width:100%;text-align:center;margin:0"><b style="font-size:16px">Cancel this booking?</b><p style="margin:10px 0 14px">Is the advance amount refunded?</p><div class="row" style="justify-content:center"><button class="btn r" id="rfy">Yes, refunded</button><button class="btn" id="rfn">No, keep advance</button></div><button class="btn o" id="rfc" style="margin-top:10px">Close</button></div>`;o.style.display="flex";o.onclick=null;const done=v=>{o.style.display="none";res(v)};$("#rfy").onclick=()=>done("yes");$("#rfn").onclick=()=>done("no");$("#rfc").onclick=()=>done(null)});
 async function cancelBooking(b){
   const r=await askRefund();if(!r)return;
@@ -391,7 +379,7 @@ async function cancelBooking(b){
   bmode="list";bsel=null;if(from==="cal"||from==="dash")tab=from;from=null;toast(r==="yes"?"Booking removed":"Booking cancelled – advance kept");render();
 }
 const popup=(t,body)=>{const o=$("#cf");o.innerHTML=`<div class="card" style="max-width:380px;width:100%;max-height:80vh;overflow:auto;margin:0"><div class="row sp" style="margin-bottom:8px;flex-wrap:nowrap"><b style="font-size:16px">${esc(t)}</b><button class="btn o" id="pcl" style="padding:3px 10px">✕</button></div>${body}</div>`;o.style.display="flex";const close=()=>{o.style.display="none"};$("#pcl").onclick=close;o.onclick=e=>{if(e.target===o)close()}};
-const idPut=async(name,mime,data)=>{const r=await (await fetch(API,{method:"POST",body:JSON.stringify({pass:PASS,action:"uploadid",name,mime,data})})).json();if(!r.id)throw 0;return r.id};
+const idPut=async(name,mime,data)=>{let r;try{r=await (await fetch(API,{method:"POST",body:JSON.stringify({pass:PASS,action:"uploadid",name,mime,data})})).json()}catch(e){throw new Error("Could not reach the script (check your internet)")}if(r.error)throw new Error(r.error==="auth"?"The script is outdated (or the passcode does not match)":r.error);if(!r.id)throw new Error("The script did not return a file id");return r.id};
 const idGet=async id=>(await fetch(API,{method:"POST",body:JSON.stringify({pass:PASS,action:"getid",id})})).json();
 const idDel=ids=>{fetch(API,{method:"POST",body:JSON.stringify({pass:PASS,action:"trashids",ids})}).catch(()=>{})};
 const idN=b=>String(b.idFile||"").split(",").filter(Boolean);
@@ -406,8 +394,9 @@ async function pickIds(fs){
   for(const f of fs){
     if(idList.length>=6){toast("Maximum 6 files");break}
     try{
-      if(f.type==="application/pdf"){if(f.size>6e6){toast(f.name+" is too large (max 6 MB)");continue}const u=await readB64(f);idList.push({kind:"new",name:f.name,mime:"application/pdf",data:u.split(",")[1]})}
-      else if(f.type.startsWith("image/")){const u=await readImg(f);idList.push({kind:"new",name:f.name,mime:"image/jpeg",data:u.split(",")[1],url:u})}
+      const nm=(f.name||"").toLowerCase(),isPdf=f.type==="application/pdf"||nm.endsWith(".pdf"),isImg=(f.type||"").startsWith("image/")||/\.(jpe?g|png|webp|gif|heic|heif)$/.test(nm);
+      if(isPdf){if(f.size>6e6){toast(f.name+" is too large (max 6 MB)");continue}const u=await readB64(f);idList.push({kind:"new",name:f.name,mime:"application/pdf",data:u.split(",")[1]})}
+      else if(isImg){const u=await readImg(f);idList.push({kind:"new",name:f.name,mime:"image/jpeg",data:u.split(",")[1],url:u})}
       else toast("Only photos or PDFs");
     }catch(e){toast("Could not read "+f.name)}
   }
@@ -421,38 +410,23 @@ async function viewId(b){
   }catch(e){toast("Could not load the ID files")}finally{ldHide()}
 }
 const via=b=>b.src==="OTA"?(b.ota||"OTA"):b.src==="Agent"?"Travel Agent"+(b.agent?": "+b.agent:""):"Direct";
-const wachat=(b,msg)=>{const ph=waPhone(b);if(!ph)return toast("No phone number saved");window.open("https://wa.me/"+ph+(msg?"?text="+encodeURIComponent(msg):""),"_blank")};
+const wachat=(b,msg)=>{if(!b.phone)return toast("No phone number saved");window.open("https://wa.me/"+b.phone+(msg?"?text="+encodeURIComponent(msg):""),"_blank")};
 const reviewMsg=()=>`Hi,\nThank you for choosing ${BIZ}. We hope you had a relaxing time. We are always looking to improve, and your feedback means a lot to us. If you have a moment, could you let us know how your stay was? Is there anything we could do better next time?\nWe would love to hear it.\nWe hope to see you again soon.`;
 const mapsMsg=()=>`Please leave us a 5 star rating. It will be helpful to us.\n${MAP}\n\nThank you once again for choosing us.`;
 async function share(b,file){
-  const ph=waPhone(b);
   const bal=b.total-paid(b);
   let msg=`Hello ${b.name},\nThank you for booking ${plab(b)}.\n\nInvoice: ${b.inv||""}\nCheck-in: ${fmt(b.in)}\nCheck-out: ${fmt(b.out)} (${nights(b)} nights)\nTotal: ${R(b.total)}\nAdvance received: ${R(b.advance)}\n${bal>0?"Balance due at check-in: "+R(bal):"Fully paid ✅"}\n\nCheck-in ${CHECKIN} | Check-out ${CHECKOUT}\nLocation: ${MAP}\n\nWe look forward to hosting you!`;
-  const blob=mkpdf(b);
-  if(file){
-    const f=new File([blob],pname(b)+".pdf",{type:"application/pdf"});
-    try{
-      if(navigator.canShare&&navigator.canShare({files:[f]})){
-        await navigator.share({files:[f],text:msg});
-        return;
-      }
-    }catch(e){
-      if(e&&e.name==="AbortError")return;
-    }
-  }
+  if(file){const f=new File([mkpdf(b)],pname(b)+".pdf",{type:"application/pdf"});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});return}}catch(e){if(e.name==="AbortError")return}toast("This phone cannot attach files – use the WhatsApp button");return}
   if(typeof API!=="undefined"&&!API.startsWith("PASTE")){
-    ldShow("Preparing invoice link…");
+    ldShow("Preparing invoice…");
     try{
-      const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
+      const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.onerror=rej;r.readAsDataURL(mkpdf(b))});
       const r=await (await fetch(API,{method:"POST",body:JSON.stringify({pass:PASS,action:"upload",name:pname(b)+".pdf",data:b64})})).json();
       if(!r.url)throw 0;
       msg=msg.replace("\n\nWe look forward","\n\nInvoice PDF: "+r.url+"\n\nWe look forward");
     }catch(e){toast("Could not create PDF link – sending text only")}finally{ldHide()}
-  }else if(file){
-    toast("File share unsupported – sending text only");
   }
-  if(!ph)return toast("No phone number saved");
-  location.href="https://wa.me/"+ph+"?text="+encodeURIComponent(msg);
+  location.href="https://wa.me/"+b.phone+"?text="+encodeURIComponent(msg);
 }
 
 /* ---------- Expenses ---------- */
@@ -477,6 +451,9 @@ function exp(a){
   a.onclick=async e=>{const b=e.target.closest("[data-x]");if(b&&await askConfirm("Delete this expense?"))await W(()=>db.collection("expenses").doc(b.dataset.x).delete(),"Deleting…")};
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches};
+const setTheme=t=>{document.documentElement.dataset.theme=t;try{localStorage.setItem("th",t)}catch(e){}$("#tgl").textContent=t==="dark"?"☀️":"🌙"};
+$("#tgl").textContent=isDark()?"☀️":"🌙";$("#tgl").onclick=()=>setTheme(isDark()?"light":"dark");
 setTimeout(()=>{const e=$("#sp");if(e){e.style.opacity=0;setTimeout(()=>e.remove(),450)}},1500);
 render();init();
 </script></body></html>
